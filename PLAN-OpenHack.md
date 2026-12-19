@@ -126,7 +126,9 @@ OpenAI / Anthropic / Morph keys. This satisfies "access to the local AI API":
   a credential-less `manifest inspect` (proves anonymous pull).
 - Registry: `ghcr.io/abidals/openhack`. **ghcr packages start private** —
   after the first push set the package visibility to *public*
-  (package page → Change visibility), otherwise Olares nodes cannot pull.
+  (package page → Package settings → Danger Zone → Change visibility;
+  there is no REST/GraphQL endpoint for it), otherwise Olares nodes cannot
+  pull. Done for `2.1.1` on 2026-12-19.
 - `spec.supportArch: [amd64, arm64]` matches the manifest list; the live node
   arch only needs to be one of them.
 - Note: smoke-running the **amd64** image on an Apple Silicon host hits a
@@ -198,3 +200,14 @@ OpenAI / Anthropic / Morph keys. This satisfies "access to the local AI API":
   foreign `Origin` passes the proxy and reaches body validation.
 - Multi-arch manifest + anonymous pull check via `docker/build.sh`.
 - Deploy to the target instance exercised the full loop (see git history).
+- Deployed 2026-12-19: `market install` reached `running`; pod 4/4 ready
+  (app + proxy + two platform mesh sidecars), 0 restarts; the readiness probe
+  (HTTP through the proxy) is green; dashboard startup logs present; entrance
+  resolved with `authLevel: private`, `openMethod: window`.
+- Gotcha seen once: the first install ended `downloadFailed` because the ghcr
+  package was still private — the node's anonymous pull got `401 Unauthorized`
+  at `ghcr.io/token`. Making the package public fixed it; expect this on any
+  fresh registry account.
+- Gotcha seen once (local machine, not the chart): a stale `osxkeychain`
+  github.com credential can hijack `git push` even when a good PAT is passed
+  via askpass; push with `git -c credential.helper= push …` to bypass it.
