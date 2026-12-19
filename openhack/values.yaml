@@ -1,0 +1,15 @@
+# Image of the OpenHack standalone app (multi-arch: amd64 + arm64).
+# Built from the official GitHub release binary; see docker/build.sh.
+image:
+  repository: ghcr.io/abidals/openhack
+  tag: "2.1.1"
+
+# Small reverse proxy sidecar. OpenHack binds to 127.0.0.1 only and rejects
+# requests whose Host/Origin is not localhost; the proxy makes the pod-local
+# service reachable through the Olares entrance without weakening the app.
+proxy:
+  image: nginx:1.27.4-alpine
+
+workloads:
+  openhack:
+    replicaCount: 1

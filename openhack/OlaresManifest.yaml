@@ -1,0 +1,73 @@
+olaresManifest.version: '0.12.0'
+olaresManifest.type: app
+apiVersion: v3
+metadata:
+  name: openhack
+  appid: openhack
+  title: OpenHack
+  description: Local AI security scanner that reviews your source code and pentests web apps you are authorized to test.
+  icon: https://raw.githubusercontent.com/abidals/OpenHack-Olares/main/assets/openhack-icon-256.png
+  version: 0.1.0
+  categories:
+    - Developer Tools
+    - AI
+entrances:
+  - name: dashboard
+    host: openhack-svc
+    port: 8080
+    title: OpenHack
+    icon: https://raw.githubusercontent.com/abidals/OpenHack-Olares/main/assets/openhack-icon-256.png
+    authLevel: private
+    openMethod: window
+    invisible: false
+spec:
+  versionName: "2.1.1"
+  runAsUser: true
+  supportArch:
+    - amd64
+    - arm64
+  requiredCpu: 100m
+  limitedCpu: "2"
+  requiredMemory: 256Mi
+  limitedMemory: 2Gi
+  requiredDisk: 1Gi
+  limitedDisk: 20Gi
+  developer: OpenHack
+  website: https://openhack.com
+  sourceCode: https://github.com/openhackai/OpenHack
+  submitter: abidals
+  locale:
+    - en-US
+  featuredImage: https://raw.githubusercontent.com/abidals/OpenHack-Olares/main/assets/screenshots/screenshot_2.png
+  promoteImage:
+    - https://raw.githubusercontent.com/abidals/OpenHack-Olares/main/assets/screenshots/screenshot_1.png
+    - https://raw.githubusercontent.com/abidals/OpenHack-Olares/main/assets/screenshots/screenshot_2.png
+    - https://raw.githubusercontent.com/abidals/OpenHack-Olares/main/assets/screenshots/screenshot_3.png
+    - https://raw.githubusercontent.com/abidals/OpenHack-Olares/main/assets/screenshots/screenshot_4.png
+  fullDescription: |
+    OpenHack is a local AI security scanner. It reviews source code and runs
+    authorized pentests against web apps, then collects every finding with
+    evidence, validation and a proof of concept you can run yourself.
+
+    - Source scans map your codebase, assign focused reviews, challenge each
+      candidate finding and judge the evidence.
+    - Scan history, findings, notes and configuration stay in your workspace on
+      this Olares instance. No OpenHack account is needed.
+    - Bring your own AI: OpenAI, Anthropic, Morph, or any OpenAI-compatible
+      endpoint — including your Olares Router / local models.
+    - Projects to scan live in your Drive under Home/OpenHack, so you can
+      upload code with the Files app and point OpenHack at it.
+  license:
+    - text: AGPL-3.0-only
+      url: https://github.com/openhackai/OpenHack/blob/main/LICENSE
+permission:
+  appData: true
+  userData:
+    - Home/OpenHack/
+options:
+  dependencies:
+    - name: olares
+      version: '>=1.12.6-0'
+      type: system
+workloadReplicas:
+  openhack: 1

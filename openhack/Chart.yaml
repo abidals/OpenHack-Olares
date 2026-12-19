@@ -1,0 +1,20 @@
+apiVersion: v2
+name: openhack
+description: OpenHack — local AI security scanner and pentest harness for your code and web apps
+type: application
+version: 0.1.0
+appVersion: "2.1.1"
+keywords:
+  - security
+  - pentest
+  - ai
+  - code-review
+  - sast
+  - vulnerability-scanner
+  - developer-tools
+home: https://openhack.com
+icon: https://raw.githubusercontent.com/abidals/OpenHack-Olares/main/assets/openhack-icon-256.png
+sources:
+  - https://github.com/openhackai/OpenHack
+maintainers:
+  - name: abidals

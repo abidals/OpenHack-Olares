@@ -1,0 +1,48 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: openhack-proxy
+  labels:
+    app: openhack
+data:
+  nginx.conf: |
+    # OpenHack listens on 127.0.0.1 only and rejects any request whose Host or
+    # Origin is not localhost. This sidecar shares the pod network namespace,
+    # so it can reach the app on loopback and present the localhost identity
+    # the app expects, while the Olares entrance exposes it to users.
+    # All runtime paths live under /tmp so nginx runs as uid 1000.
+    worker_processes 1;
+    pid /tmp/nginx.pid;
+    error_log /tmp/error.log warn;
+    events {
+      worker_connections 512;
+    }
+    http {
+      access_log /tmp/access.log;
+      client_body_temp_path /tmp/client_body;
+      proxy_temp_path /tmp/proxy;
+      fastcgi_temp_path /tmp/fastcgi;
+      uwsgi_temp_path /tmp/uwsgi;
+      scgi_temp_path /tmp/scgi;
+
+      server {
+        listen 8080;
+
+        location / {
+          proxy_pass http://127.0.0.1:6969;
+          proxy_http_version 1.1;
+          # The identity OpenHack's local-request check accepts.
+          proxy_set_header Host 127.0.0.1:6969;
+          # Drop the browser origin so the app's same-origin guard passes;
+          # the app requires no cookies and no cross-origin access.
+          proxy_set_header Origin "";
+          proxy_set_header X-Real-IP $remote_addr;
+          proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+          proxy_set_header X-Forwarded-Proto $scheme;
+          proxy_read_timeout 300s;
+          proxy_send_timeout 300s;
+          client_max_body_size 1m;
+          proxy_buffering off;
+        }
+      }
+    }

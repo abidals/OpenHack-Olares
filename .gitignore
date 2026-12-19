@@ -1,0 +1,7 @@
+# build context with release binaries — never commit
+docker/ctx/
+
+# packaged charts
+*.tgz
+
+.DS_Store

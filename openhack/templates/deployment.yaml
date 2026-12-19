@@ -1,0 +1,116 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: openhack
+  labels:
+    app: openhack
+spec:
+  # Singleton workload with hostPath (userspace) mounts: never run two pods
+  # against the same data directory.
+  strategy:
+    type: Recreate
+  replicas: {{ .Values.workloads.openhack.replicaCount }}
+  selector:
+    matchLabels:
+      app: openhack
+  template:
+    metadata:
+      labels:
+        app: openhack
+    spec:
+      # The app probes nothing on service-link env names; keep the pod env clean.
+      enableServiceLinks: false
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+      initContainers:
+        # Userspace mounts are created root-owned; hand them to uid 1000
+        # (non-recursive — never chown -R at runtime).
+        - name: init-permissions
+          image: beclab/aboveos-busybox:1.37.0
+          command:
+            - sh
+            - -c
+            - |
+              set -e
+              for d in /data /home/openhack/Home /home/openhack/Home/OpenHack; do
+                mkdir -p "$d" && chown 1000:1000 "$d"
+              done
+          securityContext:
+            runAsUser: 0
+          volumeMounts:
+            - name: app-data
+              mountPath: /data
+            - name: user-home
+              mountPath: /home/openhack/Home
+      containers:
+        - name: openhack
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: IfNotPresent
+          env:
+            # No telemetry leaves the instance; updates are managed by the
+            # chart/image, never by the in-app updater.
+            - name: OPENHACK_TELEMETRY
+              value: "0"
+            - name: OPENHACK_NO_UPDATE_CHECK
+              value: "1"
+          ports:
+            - name: dashboard
+              containerPort: 6969
+          volumeMounts:
+            - name: app-data
+              mountPath: /data
+            - name: user-home
+              mountPath: /home/openhack/Home
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: "2"
+              memory: 2Gi
+        - name: proxy
+          image: "{{ .Values.proxy.image }}"
+          # Bypass the stock entrypoint: the config below points every runtime
+          # path at /tmp so nginx runs fine as uid 1000.
+          command: ["nginx", "-g", "daemon off;"]
+          ports:
+            - name: http
+              containerPort: 8080
+          volumeMounts:
+            - name: proxy-config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+              readOnly: true
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 200m
+              memory: 64Mi
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+          livenessProbe:
+            tcpSocket:
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 30
+      volumes:
+        - name: app-data
+          hostPath:
+            path: {{ .Values.userspace.appData }}
+            type: DirectoryOrCreate
+        - name: user-home
+          hostPath:
+            path: {{ .Values.userspace.userData }}
+            type: Directory
+        - name: proxy-config
+          configMap:
+            name: openhack-proxy
