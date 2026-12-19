@@ -32,8 +32,19 @@ all integration happens at the chart level.
 ## Install
 
 Requirements: an Olares instance **≥ 1.12.6** and the
-[Olares CLI](https://docs.olares.com/developer/install/cli-olares-cli)
+[Olares CLI](https://www.olares.com/docs/developer/install/cli-olares-cli)
 signed in (`olares-cli profile login`).
+
+**Option A — release package (easiest).** Download `openhack-0.1.0.tgz` from
+[Releases → v0.1.0](https://github.com/abidals/OpenHack-Olares/releases/tag/v0.1.0),
+then upload it to your own instance's store and install:
+
+```bash
+olares-cli market upload openhack-0.1.0.tgz
+olares-cli market install openhack -s upload --watch
+```
+
+**Option B — from source.**
 
 ```bash
 git clone https://github.com/abidals/OpenHack-Olares.git
